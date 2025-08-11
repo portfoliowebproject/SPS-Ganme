@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'game-red': '#ff6b6b',
+                        'game-blue': '#4d96ff',
+                        'game-green': '#6bcf6b',
+                        'game-purple': '#9d6bcf',
+                        'game-dark': '#2d3748',
+                        'game-light': '#f8f9fa'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        .pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        .choice-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-text {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-game-purple to-game-blue min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-3xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <!-- Header Section -->
+        <div class="bg-gradient-to-r from-game-purple to-game-blue p-6 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-white">
+                <i class="fas fa-fist-raised mr-3"></i>
+                Rock Paper Scissors
+                <i class="fas fa-hand-scissors ml-3"></i>
+            </h1>
+            <p class="text-white/80 mt-2">Test your luck against the computer!</p>
+        </div>
+        
+        <!-- Game Area -->
+        <div class="p-6 md:p-8">
+            <!-- Score Board -->
+            <div class="flex justify-between items-center mb-10">
+                <div class="text-center bg-game-light rounded-xl p-4 shadow-md">
+                    <h3 class="font-bold text-game-blue text-lg">YOU</h3>
+                    <p id="player-score" class="text-3xl font-bold text-game-dark">0</p>
+                </div>
+                
+                <div class="text-center">
+                    <p class="text-xl font-bold text-game-dark">VS</p>
+                </div>
+                
+                <div class="text-center bg-game-light rounded-xl p-4 shadow-md">
+                    <h3 class="font-bold text-game-red text-lg">COMPUTER</h3>
+                    <p id="computer-score" class="text-3xl font-bold text-game-dark">0</p>
+                </div>
+            </div>
+            
+            <!-- Choices Display -->
+            <div class="flex justify-between mb-12">
+                <div class="text-center w-1/2">
+                    <div class="bg-game-light rounded-full w-24 h-24 md:w-32 md:h-32 mx-auto flex items-center justify-center mb-3 shadow-lg border-4 border-game-blue">
+                        <i id="player-choice" class="fas fa-question text-4xl md:text-5xl text-game-blue"></i>
+                    </div>
+                    <p class="font-bold text-game-dark">Your Choice</p>
+                </div>
+                
+                <div class="text-center w-1/2">
+                    <div class="bg-game-light rounded-full w-24 h-24 md:w-32 md:h-32 mx-auto flex items-center justify-center mb-3 shadow-lg border-4 border-game-red">
+                        <i id="computer-choice" class="fas fa-question text-4xl md:text-5xl text-game-red"></i>
+                    </div>
+                    <p class="font-bold text-game-dark">Computer's Choice</p>
+                </div>
+            </div>
+            
+            <!-- Result Display -->
+            <div class="text-center mb-10">
+                <p id="result-message" class="text-2xl md:text-3xl font-bold result-text">Make your move!</p>
+            </div>
+            
+            <!-- Player Choices -->
+            <div class="flex justify-center space-x-4 md:space-x-8 mb-8">
+                <button data-choice="rock" class="choice-btn bg-game-red text-white w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center shadow-lg transform transition-all duration-300 hover:bg-red-600">
+                    <i class="fas fa-fist-raised text-3xl md:text-4xl"></i>
+                </button>
+                
+                <button data-choice="paper" class="choice-btn bg-game-blue text-white w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center shadow-lg transform transition-all duration-300 hover:bg-blue-600">
+                    <i class="fas fa-hand-paper text-3xl md:text-4xl"></i>
+                </button>
+                
+                <button data-choice="scissors" class="choice-btn bg-game-green text-white w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center shadow-lg transform transition-all duration-300 hover:bg-green-600">
+                    <i class="fas fa-hand-scissors text-3xl md:text-4xl"></i>
+                </button>
+            </div>
+            
+            <div class="flex justify-center">
+                <button id="reset-btn" class="bg-game-dark text-white px-6 py-3 rounded-full font-bold shadow-lg transform transition-all duration-300 hover:bg-gray-800 hover:scale-105">
+                    <i class="fas fa-redo mr-2"></i>Reset Game
+                </button>
+            </div>
+        </div>
+        
+        <!-- Game Rules -->
+        <div class="bg-game-light p-6 border-t border-gray-200">
+            <h3 class="font-bold text-lg text-center text-game-dark mb-3">Game Rules</h3>
+            <ul class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm text-center">
+                <li class="bg-white p-3 rounded-lg shadow">Rock <i class="fas fa-fist-raised text-game-red"></i> beats Scissors</li>
+                <li class="bg-white p-3 rounded-lg shadow">Paper <i class="fas fa-hand-paper text-game-blue"></i> beats Rock</li>
+                <li class="bg-white p-3 rounded-lg shadow">Scissors <i class="fas fa-hand-scissors text-game-green"></i> beats Paper</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Game elements
+            const playerScoreEl = document.getElementById('player-score');
+            const computerScoreEl = document.getElementById('computer-score');
+            const playerChoiceEl = document.getElementById('player-choice');
+            const computerChoiceEl = document.getElementById('computer-choice');
+            const resultMessageEl = document.getElementById('result-message');
+            const choiceButtons = document.querySelectorAll('.choice-btn');
+            const resetButton = document.getElementById('reset-btn');
+            
+            // Game state
+            let playerScore = 0;
+            let computerScore = 0;
+            let gameActive = true;
+            
+            // Icon mapping
+            const choiceIcons = {
+                rock: 'fas fa-fist-raised',
+                paper: 'fas fa-hand-paper',
+                scissors: 'fas fa-hand-scissors'
+            };
+            
+            // Color mapping
+            const choiceColors = {
+                rock: 'text-game-red',
+                paper: 'text-game-blue',
+                scissors: 'text-game-green'
+            };
+            
+            // Player makes a choice
+            choiceButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    if (!gameActive) return;
+                    
+                    const playerChoice = button.dataset.choice;
+                    playRound(playerChoice);
+                });
+            });
+            
+            // Reset game
+            resetButton.addEventListener('click', resetGame);
+            
+            // Play a round
+            function playRound(playerChoice) {
+                // Computer makes a random choice
+                const choices = ['rock', 'paper', 'scissors'];
+                const computerChoice = choices[Math.floor(Math.random() * 3)];
+                
+                // Update choices display
+                updateChoiceDisplay(playerChoice, computerChoice);
+                
+                // Determine winner
+                const result = determineWinner(playerChoice, computerChoice);
+                
+                // Update scores and result message
+                updateGameState(result);
+            }
+            
+            // Update choices display with animation
+            function updateChoiceDisplay(playerChoice, computerChoice) {
+                // Reset and add animation
+                playerChoiceEl.className = 'fade-in fas fa-question text-4xl md:text-5xl text-game-blue';
+                computerChoiceEl.className = 'fade-in fas fa-question text-4xl md:text-5xl text-game-red';
+                
+                // Wait a moment before showing selections
+                setTimeout(() => {
+                    playerChoiceEl.className = `fade-in ${choiceIcons[playerChoice]} text-4xl md:text-5xl ${choiceColors[playerChoice]}`;
+                    computerChoiceEl.className = `fade-in ${choiceIcons[computerChoice]} text-4xl md:text-5xl ${choiceColors[computerChoice]}`;
+                }, 300);
+            }
+            
+            // Determine the winner
+            function determineWinner(player, computer) {
+                if (player === computer) {
+                    return 'draw';
+                }
+                
+                if (
+                    (player === 'rock' && computer === 'scissors') ||
+                    (player === 'paper' && computer === 'rock') ||
+                    (player === 'scissors' && computer === 'paper')
+                ) {
+                    return 'player';
+                }
+                
+                return 'computer';
+            }
+            
+            // Update game state
+            function updateGameState(result) {
+                // Wait for animations to complete
+                setTimeout(() => {
+                    switch (result) {
+                        case 'player':
+                            playerScore++;
+                            playerScoreEl.textContent = playerScore;
+                            resultMessageEl.textContent = 'You Win!';
+                            resultMessageEl.className = 'text-2xl md:text-3xl font-bold result-text text-game-green pulse';
+                            break;
+                        case 'computer':
+                            computerScore++;
+                            computerScoreEl.textContent = computerScore;
+                            resultMessageEl.textContent = 'Computer Wins!';
+                            resultMessageEl.className = 'text-2xl md:text-3xl font-bold result-text text-game-red shake';
+                            break;
+                        case 'draw':
+                            resultMessageEl.textContent = "It's a Draw!";
+                            resultMessageEl.className = 'text-2xl md:text-3xl font-bold result-text text-game-dark pulse';
+                            break;
+                    }
+                    
+                    // Check for game end
+                    if (playerScore === 5 || computerScore === 5) {
+                        endGame();
+                    }
+                }, 600);
+            }
+            
+            // End the game
+            function endGame() {
+                gameActive = false;
+                
+                setTimeout(() => {
+                    if (playerScore > computerScore) {
+                        resultMessageEl.textContent = '🎉 Congratulations! You won the game! 🎉';
+                        resultMessageEl.className = 'text-xl md:text-2xl font-bold result-text text-game-green pulse';
+                    } else {
+                        resultMessageEl.textContent = '😢 Computer wins the game! Better luck next time!';
+                        resultMessageEl.className = 'text-xl md:text-2xl font-bold result-text text-game-red pulse';
+                    }
+                }, 1000);
+            }
+            
+            // Reset game
+            function resetGame() {
+                playerScore = 0;
+                computerScore = 0;
+                gameActive = true;
+                
+                playerScoreEl.textContent = '0';
+                computerScoreEl.textContent = '0';
+                
+                playerChoiceEl.className = 'fas fa-question text-4xl md:text-5xl text-game-blue';
+                computerChoiceEl.className = 'fas fa-question text-4xl md:text-5xl text-game-red';
+                
+                resultMessageEl.textContent = 'Make your move!';
+                resultMessageEl.className = 'text-2xl md:text-3xl font-bold result-text';
+            }
+        });
+    </script>
+</body>
+</html>
